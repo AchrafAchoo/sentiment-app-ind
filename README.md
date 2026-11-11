@@ -7,7 +7,7 @@ Ce dépôt grandit chaque semaine ; la semaine 1 met en place le cadrage et l'en
 
 ```bash
 python -m venv .venv
-source .venv313/bin/activate
+source .venv/bin/activate
 python -m pip install -r requirements.txt -r requirements-dev.txt
 ```
 
