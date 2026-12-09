@@ -10,6 +10,7 @@ Usage : python src/make_demo.py
 Produit : data/demo_reviews.csv
 """
 import csv
+import itertools
 import random
 from pathlib import Path
 
@@ -49,34 +50,57 @@ NEUTRES = [
 
 
 def phrases_nettes(modeles, etiquette, nombre, rng):
-    suffixes = ["", ", vraiment", ", comme prévu", " pour ce prix", " cette fois"]
-    return [(f"{rng.choice(modeles)}{rng.choice(suffixes)}.", etiquette) for _ in range(nombre)]
+    suffixes = [
+        "",
+        ", vraiment",
+        ", comme prévu",
+        " pour ce prix",
+        " cette fois",
+        ", sans réserve",
+        " dès le premier jour",
+        ", exactement",
+        " comme annoncé",
+        ", avec plaisir",
+    ]
+    variantes = [
+        (f"{modele}{suffixe}.", etiquette)
+        for modele, suffixe in itertools.product(modeles, suffixes)
+    ]
+    return rng.sample(variantes, nombre)
 
 
 def phrases_mitigees(nombre, rng):
     """Deux moitiés opposées : l'étiquette suit la seconde, celle qui conclut."""
-    lignes = []
-    for i in range(nombre):
-        if i % 2 == 0:
-            debut, fin, etiquette = rng.choice(POSITIFS), rng.choice(NEGATIFS), "negative"
-        else:
-            debut, fin, etiquette = rng.choice(NEGATIFS), rng.choice(POSITIFS), "positive"
-        lignes.append((f"{debut} {rng.choice(ATTENUATIONS)}, {rng.choice(RETOURNEMENTS)} {fin.lower()}.", etiquette))
-    return lignes
+    combinaisons = itertools.product(POSITIFS, NEGATIFS, ATTENUATIONS, RETOURNEMENTS)
+    se_termine_negativement = [
+        (f"{positif} {attenuation}, {retournement} {negatif.lower()}.", "negative")
+        for positif, negatif, attenuation, retournement in combinaisons
+    ]
+    combinaisons = itertools.product(NEGATIFS, POSITIFS, ATTENUATIONS, RETOURNEMENTS)
+    se_termine_positivement = [
+        (f"{negatif} {attenuation}, {retournement} {positif.lower()}.", "positive")
+        for negatif, positif, attenuation, retournement in combinaisons
+    ]
+    return (
+        rng.sample(se_termine_negativement, (nombre + 1) // 2)
+        + rng.sample(se_termine_positivement, nombre // 2)
+    )
 
 
 def phrases_neutres(nombre, rng):
-    lignes = []
-    for i in range(nombre):
-        base = rng.choice(NEUTRES)
-        if i % 2 == 0:
-            lignes.append((f"{base}, {rng.choice(POSITIFS).lower()}.", "positive"))
-        else:
-            lignes.append((f"{base}, {rng.choice(NEGATIFS).lower()}.", "negative"))
-    return lignes
+    positives = [
+        (f"{base}, {positif.lower()}.", "positive")
+        for base, positif in itertools.product(NEUTRES, POSITIFS)
+    ]
+    negatives = [
+        (f"{base}, {negatif.lower()}.", "negative")
+        for base, negatif in itertools.product(NEUTRES, NEGATIFS)
+    ]
+    return rng.sample(positives, (nombre + 1) // 2) + rng.sample(negatives, nombre // 2)
 
 
-def main() -> int:
+def generer() -> list[tuple[str, str]]:
+    """Construit un jeu déterministe de 290 avis, sans textes dupliqués."""
     rng = random.Random(GRAINE)
     lignes = (
         phrases_nettes(POSITIFS, "positive", 80, rng)
@@ -85,6 +109,11 @@ def main() -> int:
         + phrases_neutres(30, rng)
     )
     rng.shuffle(lignes)
+    return lignes
+
+
+def main() -> int:
+    lignes = generer()
     SORTIE.parent.mkdir(parents=True, exist_ok=True)
     with SORTIE.open("w", encoding="utf-8", newline="") as f:
         w = csv.writer(f)
