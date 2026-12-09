@@ -1,11 +1,14 @@
-"""Interface Streamlit : elle appelle l'API de sentiment."""
+"""Interface Streamlit (TP5) : elle appelle l'API, jamais le modèle.
+
+Lancer, API déjà démarrée dans un autre terminal : streamlit run ui/app.py
+"""
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # pour importer ui.client
+
 import pandas as pd
 import streamlit as st
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from ui import client
 
@@ -42,16 +45,9 @@ with onglet_lot:
             st.error("Colonne text absente du fichier.")
         else:
             reponses = client.predire_lot(session, avis["text"].astype(str).tolist())
-            avis["verdict"] = [
-                client.VERDICTS[r.label] if r.ok and r.label else r.message
-                for r in reponses
-            ]
+            avis["verdict"] = [client.VERDICTS[r.label] if r.ok and r.label else r.message for r in reponses]
             avis["confiance"] = [r.score for r in reponses]
             st.dataframe(avis, use_container_width=True)
             st.write(client.resumer(reponses))
-            st.download_button(
-                "Télécharger les résultats",
-                avis.to_csv(index=False),
-                file_name="resultats.csv",
-                mime="text/csv",
-            )
+            st.download_button("Télécharger les résultats", avis.to_csv(index=False),
+                               file_name="resultats.csv", mime="text/csv")

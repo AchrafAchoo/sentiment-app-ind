@@ -6,7 +6,6 @@ Usage :
   >>> from predict import predict ; predict("texte")
 """
 import os
-import sys
 from functools import lru_cache
 from pathlib import Path
 
@@ -49,12 +48,32 @@ def predict(texte: str) -> dict:
     return {"label": etiquette, "score": round(score, 4)}
 
 
+def predire_registre(uri: str, texte: str) -> str:
+    """Prédit avec le modèle servi par MLflow, identifié par URI ou alias."""
+    if not isinstance(texte, str) or not texte.strip():
+        raise ValueError("texte vide")
+    import mlflow.pyfunc
+
+    modele = mlflow.pyfunc.load_model(uri)
+    return str(modele.predict([texte])[0])
+
+
 def main() -> int:
-    if len(sys.argv) < 2:
-        print(__doc__)
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--registre", help="URI MLflow, par exemple models:/sentiment@champion")
+    parser.add_argument("textes", nargs="*")
+    args = parser.parse_args()
+    if not args.textes:
+        parser.print_help()
         return 2
-    resultat = predict(" ".join(sys.argv[1:]))
-    print(f"{resultat['label']} (confiance {resultat['score']:.0%})")
+    for texte in args.textes:
+        if args.registre:
+            etiquette = predire_registre(args.registre, texte)
+        else:
+            etiquette = str(predict(texte)["label"])
+        print(f"{etiquette} {texte}")
     return 0
 
 

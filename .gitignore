@@ -20,9 +20,7 @@ mlruns/
 mlflow.db
 
 # Éditeurs et système
-.vscode/*
-!.vscode/settings.json
-!.vscode/extensions.json
+.vscode/
 .idea/
 .DS_Store
 Thumbs.db
@@ -40,6 +38,3 @@ htmlcov/
 
 # TP5
 !data/avis_exemple.csv
-
-# Modèle copié dans la roue pendant la construction
-sentiment_app/modele/*.joblib

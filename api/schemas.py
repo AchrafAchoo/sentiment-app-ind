@@ -1,43 +1,20 @@
-from typing import Literal
-
-from pydantic import BaseModel, Field, field_validator
-
-Label = Literal["POSITIVE", "NEGATIVE", "INDETERMINE"]
-Role = Literal["client", "admin"]
+from pydantic import BaseModel, field_validator
 
 
-class PredictRequest(BaseModel):
-    text: str = Field(..., min_length=1, max_length=2000)
-
-    @field_validator("text")
-    @classmethod
-    def refuser_texte_blanc(cls, valeur: str) -> str:
-        if not valeur.strip():
-            raise ValueError("texte vide une fois les blancs retirés")
-        return valeur
-
-
-class PredictResponse(BaseModel):
-    label: Label
-    score: float
+class PredictionRequest(BaseModel):
     text: str
 
-
-class HealthResponse(BaseModel):
-    status: str
-    model: str
-
-
-class ChampInvalide(BaseModel):
-    champ: str
-    message: str
-
-
-class DetailErreur(BaseModel):
-    code: str
-    message: str
-    champs: list[ChampInvalide] = Field(default_factory=list)
+    @field_validator('text')
+    @classmethod
+    def text_not_empty(cls, v):
+        if not v or not v.strip():
+            raise ValueError('texte vide')
+        if len(v) > 2000:
+            raise ValueError('texte trop long (max 2000 caractères)')
+        return v
 
 
-class ErreurV1(BaseModel):
-    erreur: DetailErreur
+class PredictionResponse(BaseModel):
+    text: str
+    label: str
+    score: float

@@ -1,9 +1,6 @@
 # TP1 : cadrer une application IA et préparer l'environnement
 
-**Module :** Développement et déploiement d'applications intelligentes (44 h, 11 semaines)
-**Auteur :** A. Larhlimi
-**Séance :** semaine 1 · durée 2 h · travail en binôme (membre A et membre B)
-**Kit :** `sentiment-app.zip`, également sur `https://github.com/larhlimi2023/sentiment-app.git`
+**Cours :** Développement et déploiement d'applications intelligentes · **Semaine 1** · **Durée :** 2 h · **Travail :** en binôme (membre A et membre B)
 
 ## Objectifs
 
@@ -19,29 +16,20 @@ Ce dépôt est le point de départ des dix semaines suivantes : rien de ce que v
 
 | Fichier | Rôle |
 | --- | --- |
-| `README.md` | Porte d'entrée : installation en trois commandes, structure, tableau du binôme |
-| `MARCHE-A-SUIVRE.md` | Le pas à pas de la séance : huit étapes, huit contrôles numérotés T0 à T7 |
-| `TESTS.md` | La démarche de test en détail et les trois états de référence |
-| `AIDE-GIT.md` | Les commandes Git du TP et la résolution d'un conflit |
-| `DEPANNAGE.md` | Les messages d'erreur et leur correction |
+| `README.md` | Modèle de README du dépôt : installation, structure, tableau du binôme |
+| `TESTS.md` | Démarche à suivre pour le test, résultats attendus à chaque étape |
 | `requirements.txt` | Dépendances de tout le semestre, versions figées |
-| `.gitignore`, `.env.example`, `.editorconfig`, `pytest.ini` | Configuration, à garder telle quelle |
-| `.vscode/` | Interpréteur `.venv` et pytest préconfigurés |
-| `Makefile` | Raccourcis : `make setup`, `make check`, `make test` (Linux, macOS, Git Bash) |
-| `docs/cadrage/cas1-pharmacie.md`, `cas2-reglement.md`, `cas3-avis-negatifs.md` | **Les trois fiches à remplir** (partie A) |
-| `docs/cadrage/TEMPLATE.md`, `EXEMPLE-corrige.md` | Le modèle vierge et un exemple rempli, pour calibrer le niveau |
-| `docs/cadrage/GRILLE-DE-DECISION.md` | Feuille de rappel : les quatre critères et l'arbre de choix |
-| `docs/cadrage/BANQUE-DE-CAS.md` | Douze cas de rechange : entreprise, citoyens, université, État |
-| `scripts/setup.sh`, `setup.ps1` | Mise en place du poste (Linux et macOS, Windows) |
+| `.gitignore`, `.env.example`, `pytest.ini` | Fichiers de configuration à garder tels quels |
+| `docs/cadrage/TEMPLATE.md` | Modèle de fiche de cadrage |
+| `docs/cadrage/cas1-pharmacie.md`, `cas2-reglement.md`, `cas3-avis-negatifs.md` | Les trois fiches à remplir (partie A) |
+| `docs/cadrage/EXEMPLE-corrige.md` | Un exemple rempli, pour calibrer le niveau de détail |
+| `docs/cadrage/BANQUE-DE-CAS.md` | Douze cas de rechange (entreprise, citoyens, université, État) |
+| `scripts/setup.sh`, `scripts/setup.ps1` | Mise en place du poste (Linux et macOS, Windows) |
 | `scripts/check_setup.py` | Diagnostic lisible de l'environnement |
-| `scripts/init_depot.sh` | Initialise et pousse le dépôt, en refusant de commiter `.venv/` |
-| `scripts/verif_clone.sh` | Rejoue le test de l'enseignant sur un clone frais |
 | `scripts/new_cadrage.py` | Crée une fiche supplémentaire à partir du modèle |
-| `tests/` | 38 tests : environnement (23), cadrage (12), historique Git (3) |
-| `.github/workflows/ci.yml` | Intégration continue : diagnostic et `pytest` à chaque push |
-| `data/sample_reviews.csv` | Trente avis d'exemple, utiles dès la semaine 2 |
-| `notebooks/TP1-colab.ipynb` | Le même TP sur Colab, sans installation |
-| `exemples/` | Facultatif, non noté : ce que seront les semaines 2 et 5 |
+| `tests/` | 38 tests : environnement (23), fiches de cadrage (12), historique Git (3) |
+| `.github/workflows/ci.yml` | Intégration continue : `pytest` à chaque push |
+| `data/sample_reviews.csv` | Dix avis d'exemple, utiles dès la semaine 2 |
 
 ## Partie A : cadrage (50 min, en binôme)
 
@@ -66,8 +54,6 @@ Un membre tient le clavier, l'autre parcourt l'arbre de choix et conteste : logi
 ```bash
 pytest tests/test_cadrage.py -q      # attendu : 12 passed
 ```
-
-Note : au tout premier `pytest -q`, avant d'avoir rempli les fiches, le résultat attendu est `3 failed, 31 passed, 4 skipped`. Ce rouge est voulu : il décrit le travail de la séance.
 
 ## Partie B : environnement et dépôt (70 min)
 
@@ -95,13 +81,11 @@ git init
 git add -A
 git commit -m "Semaine 1 : structure du dépôt et kit TP1"
 git branch -M main
-git remote add origin https://github.com/votre-compte/sentiment-app.git
+git remote add origin https://github.com/<organisation>/sentiment-app.git
 git push -u origin main
 ```
 
 Si Git refuse le commit faute d'identité : `git config --global user.name "Prénom Nom"` et `git config --global user.email "prenom.nom@ecole.ma"`. Chaque membre utilise son propre nom : c'est ce nom que `git shortlog` compte en B6.
-
-Remplacez `votre-compte` par votre compte ou organisation GitHub : les chevrons d'un exemple laissés dans l'URL donnent une erreur 400. Au premier push, le mot de passe du compte est refusé, il faut un jeton d'accès personnel (Settings, Developer settings, Personal access tokens, portée `repo`).
 
 Vérifier sur GitHub que `.venv/` n'apparaît pas et que `docs/cadrage/` contient les fiches.
 
@@ -110,7 +94,7 @@ Vérifier sur GitHub que `.venv/` n'apparaît pas et que `docs/cadrage/` contien
 Le membre B clone, puis chacun lance le script de mise en place ; le membre A le lance dans son dossier existant.
 
 ```bash
-git clone https://github.com/votre-compte/sentiment-app.git
+git clone https://github.com/<organisation>/sentiment-app.git
 cd sentiment-app
 bash scripts/setup.sh                                          # Linux, macOS, Git Bash
 powershell -ExecutionPolicy Bypass -File scripts\setup.ps1     # Windows

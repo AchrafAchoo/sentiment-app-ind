@@ -1,37 +1,23 @@
-from typing import TypedDict
+import joblib
+from pathlib import Path
 
-from api.schemas import Label
-from sentiment_app.predict import charger_modele
-from sentiment_app.predict import predict as predire_modele
-
+MODEL_PATH = Path(__file__).parent.parent / "models" / "sentiment.joblib"
 SEUIL_ABSTENTION = 0.60
-CORRESPONDANCE: dict[str, Label] = {"positive": "POSITIVE", "negative": "NEGATIVE"}
 
+def load_model():
+    if not MODEL_PATH.exists():
+        raise FileNotFoundError(f"{MODEL_PATH} non trouvé")
+    return joblib.load(MODEL_PATH)
 
-class Prediction(TypedDict):
-    label: Label
-    score: float
-    text: str
+model = load_model()
 
-
-class SentimentClassifier:
-    model_name = "tfidf-logreg (TP2, models/sentiment.joblib)"
-
-    def __init__(self) -> None:
-        modele = charger_modele()
-        inconnues = {str(classe) for classe in modele.classes_} - set(CORRESPONDANCE)
-        if inconnues:
-            raise ValueError(f"classes inconnues du contrat : {sorted(inconnues)}")
-
-    def predict(self, text: str) -> Prediction:
-        resultat = predire_modele(text)
-        label: Label = (
-            "INDETERMINE"
-            if resultat["score"] < SEUIL_ABSTENTION
-            else CORRESPONDANCE[resultat["label"]]
-        )
-        return {"label": label, "score": resultat["score"], "text": text[:100]}
-
-
-def load_model() -> SentimentClassifier:
-    return SentimentClassifier()
+def predict(text: str) -> dict:
+    """Prédiction avec abstention si confiance < seuil"""
+    proba = model.predict_proba([text])[0]
+    score = max(proba)
+    
+    if score < SEUIL_ABSTENTION:
+        return {"label": "INDETERMINE", "score": float(score)}
+    
+    label = model.classes_[proba.argmax()].upper()  # ← Ajoute .upper()
+    return {"label": label, "score": float(score)}
