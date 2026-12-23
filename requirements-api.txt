@@ -1,0 +1,6 @@
+# Dépendances d'exécution de l'API : seulement ce que l'image doit contenir (TP6).
+fastapi==0.115.*
+uvicorn[standard]==0.30.*
+pydantic==2.9.*
+scikit-learn==1.5.*
+joblib==1.4.*

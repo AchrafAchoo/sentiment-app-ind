@@ -1,0 +1,9 @@
+# TP7 : installer d'abord PyTorch en version processeur :
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+# puis : pip install -r requirements-rag.txt
+openai==3.66.0
+python-dotenv==1.2.4
+pydantic==2.14.4
+sentence-transformers==6.3.0
+chromadb==1.5.9
+httpx==0.29.0

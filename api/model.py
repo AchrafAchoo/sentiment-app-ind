@@ -1,7 +1,11 @@
-import joblib
+import os
 from pathlib import Path
 
-MODEL_PATH = Path(__file__).parent.parent / "models" / "sentiment.joblib"
+import joblib
+
+MODEL_PATH = Path(
+    os.getenv("MODEL_PATH", Path(__file__).parent.parent / "models" / "sentiment.joblib")
+)
 SEUIL_ABSTENTION = 0.60
 
 def load_model():

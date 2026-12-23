@@ -38,3 +38,16 @@ htmlcov/
 
 # TP5
 !data/avis_exemple.csv
+
+# TP7
+data/chroma/
+!data/corpus/
+!data/corpus/**
+!data/eval/
+!data/eval/**
+!data/demo_reviews.csv
+
+# TP8
+local_outputs/
+pipeline.yaml
+journal.txt
