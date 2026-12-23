@@ -1,4 +1,4 @@
-# sentiment-app : dépôt du binôme
+# sentiment-app : dépôt
 
 21-10-2026
 
@@ -44,5 +44,4 @@ sentiment-app/
 
 | Rôle | Nom | Identifiant GitHub | Travail de la semaine 1 |
 | --- | --- | --- | --- |
-| Membre A | [Nom 1] | [@login] | |
-| Membre B | [Nom 2] | [@login] | |
+| Membre | Achraf Alla | [@AchrafAchoo] | |
